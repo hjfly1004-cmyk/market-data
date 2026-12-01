@@ -16,7 +16,7 @@ scripts/fetch.py 다음에 GitHub Actions 에서 실행된다.
 import json
 import math
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -25,7 +25,7 @@ import yfinance as yf
 
 SYMBOLS = ["QQQ", "SOXL"]
 MAX_DAYS = 90          # 합산에 넣을 최대 만기(일)
-NEAR_COUNT = 3         # 따로 보여줄 가까운 만기 개수
+NEAR_COUNT = 3         # 최소로 따로 보여줄 가까운 만기 개수 (이번 주 금요일까지는 모두 포함)
 RATE = 0.04            # 무위험 금리 가정
 ET = ZoneInfo("America/New_York")
 
@@ -186,7 +186,15 @@ def run(symbol: str, now: datetime) -> dict:
         "OI_기준": "전 거래일 장 시작 시점 미결제약정",
         "만기별": [],
     }
-    for e in exps[:NEAR_COUNT]:
+    # 이번 주 금요일(장 마감 후·주말이면 다음 주 금요일)까지의 만기는 모두 따로 계산
+    now_et = now.astimezone(ET)
+    base = today_et + timedelta(days=1) if (now_et.weekday() == 4 and now_et.hour >= 16) else today_et
+    week_end = base + timedelta(days=(4 - base.weekday()) % 7)
+    res["이번주_금요일"] = week_end.strftime("%Y-%m-%d")
+    each = [e for e in exps if datetime.strptime(e, "%Y-%m-%d").date() <= week_end]
+    if len(each) < NEAR_COUNT:
+        each = exps[:NEAR_COUNT]
+    for e in each:
         c = allc[allc["exp"] == e]
         if len(c):
             dte = (datetime.strptime(e, "%Y-%m-%d").date() - today_et).days
