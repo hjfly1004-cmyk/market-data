@@ -21,8 +21,9 @@ TICKERS = {
     "SOXL": "SOXL",
     "GLD": "GLD",
     "SLV": "SLV",
+    "EWY": "EWY",
 }
-WATCH = ["SPX", "QQQ", "SOXX", "SOXL", "SPY", "GLD", "SLV"]  # 진입 신호를 계산할 종목
+WATCH = ["SPX", "QQQ", "SOXX", "SOXL", "SPY", "GLD", "SLV", "EWY"]  # 진입 신호를 계산할 종목
 
 
 # ───────────── 공통 지표 ─────────────
