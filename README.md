@@ -30,6 +30,6 @@ TradingView 화면이 프리·애프터·오버나잇을 포함하면 값이 조
 
 ## DIX·GEX (SqueezeMetrics)
 
-`scripts/dix.py`가 https://squeezemetrics.com/monitor/static/DIX.csv 를 받아 `data/DIX.csv`로 저장하고, `data/summary.json`의 `dix` 항목에 최신 DIX·GEX, 20일 최저 여부, 1년 백분위, 최근 20일 저점 갱신일을 기록합니다.
+`scripts/dix.py`가 https://squeezemetrics.com/monitor/static/DIX.csv 를 받아 `data/DIX.csv`로 저장하고, `data/summary.json`의 `dix` 항목에 최신 DIX·GEX, 20일 최저 여부, 1년 백분위(하위 10% = 저점권), 최근 20일 저점 갱신일을 기록합니다.
 - 토니 기준: DIX·GEX 동시 쌍바닥 = 찐타점, DIX 저점만이면 1~2일 변동 더.
 - "20일 최저" 판정은 계산 편의상 정한 기준이며 토니가 숫자로 정한 것은 아닙니다.

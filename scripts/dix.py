@@ -62,6 +62,7 @@ def describe(s: pd.Series, name: str) -> dict:
         "20일최저": r(s.iloc[-20:].min(), 4 if name == "dix" else 0),
         "20일최저_여부": bool(last <= s.iloc[-20:].min()),
         "1년_백분위": round(pct, 1),
+        "저점권_1년하위10%": bool(pct <= 10),
         "최근_20일저점_갱신일": lows(s, 4 if name == "dix" else 0),
     }
 
@@ -80,9 +81,10 @@ def main():
         "DIX": dix,
         "GEX": gex,
         "동시_20일저점": both_low,
+        "동시_저점권_1년하위10%": dix["저점권_1년하위10%"] and gex["저점권_1년하위10%"],
         "GEX_음수": bool(df["gex"].iloc[-1] < 0),
         "설명": "토니 기준: DIX·GEX 동시 쌍바닥 = 찐타점, DIX 저점만이면 1~2일 변동 더. "
-                "20일최저_여부/동시_20일저점은 계산 편의상 정한 기준(토니가 숫자로 정한 것 아님).",
+                "20일최저·1년 하위 10% 판정은 계산 편의상 정한 기준(토니가 숫자로 정한 것 아님).",
     }
 
     summary = json.load(open(SUMMARY, encoding="utf-8")) if os.path.exists(SUMMARY) else {}
