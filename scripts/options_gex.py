@@ -110,6 +110,19 @@ def r(x, nd=2):
     return None if x is None or (isinstance(x, float) and math.isnan(x)) else round(float(x), nd)
 
 
+def volume_stats(chain: pd.DataFrame) -> dict:
+    """행사가별 거래량 상위 (직전 거래일 거래량)"""
+    v = chain.groupby(["strike", "side"])["vol"].sum().unstack(fill_value=0.0)
+    c = v["C"] if "C" in v else pd.Series(dtype=float)
+    p = v["P"] if "P" in v else pd.Series(dtype=float)
+    top = lambda x: [[r(k), r(n, 0)] for k, n in x[x > 0].sort_values(ascending=False).head(6).items()]
+    return {
+        "콜거래량_상위(행사가,거래량)": top(c),
+        "풋거래량_상위(행사가,거래량)": top(p),
+        "풋콜거래량비율": r(float(p.sum() / max(c.sum(), 1)), 2),
+    }
+
+
 def analyze(chain: pd.DataFrame, spot: float, label: str) -> dict:
     ch = chain[chain["oi"] > 0].copy()
     sign = np.where(ch["side"] == "C", 1.0, -1.0)
@@ -151,6 +164,7 @@ def analyze(chain: pd.DataFrame, spot: float, label: str) -> dict:
         "콜OI_상위(행사가,OI)": top(oi.get("C", pd.Series(dtype=float)), 5),
         "풋OI_상위(행사가,OI)": top(oi.get("P", pd.Series(dtype=float)), 5),
         "풋콜OI비율": r(float(oi.get("P", pd.Series([0])).sum() / max(oi.get("C", pd.Series([1])).sum(), 1)), 2),
+        **volume_stats(chain),
     }
 
 
