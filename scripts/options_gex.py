@@ -157,6 +157,7 @@ def analyze(chain: pd.DataFrame, spot: float, label: str) -> dict:
 def run(symbol: str, now: datetime) -> dict:
     tk = yf.Ticker(symbol)
     hist = tk.history(period="5d", auto_adjust=False)
+    hist = hist.dropna(subset=["Close"])  # 야후가 최신일을 빈 값(NaN)으로 줄 때 대비
     spot = float(hist["Close"].iloc[-1])
     spot_date = hist.index[-1].strftime("%Y-%m-%d")
     today_et = now.astimezone(ET).date()
