@@ -1,5 +1,5 @@
 """
-QQQ·SOXL·SPY 4시간봉 지표를 계산해 data/summary.json 의 "h4" 항목에 기록한다.
+QQQ·SOXL·SPY·GLD·SLV 4시간봉 지표를 계산해 data/summary.json 의 "h4" 항목에 기록한다.
 1시간봉(정규장)을 받아 하루를 09:30~13:30, 13:30~16:00 두 봉으로 묶는다(TradingView 4시간봉 정규장과 같은 구간).
 TradingView 화면이 프리·애프터·오버나잇을 포함하면 값이 조금 다를 수 있다.
 지표: 6·18·120MA, 볼린저(20,2), 슬로우 스토캐스틱(5,3,3)(12,5,5), MACD(5,34,5)(19,39,9), RSI(14), MFI(14)
@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-SYMBOLS = ["QQQ", "SOXL", "SPY"]
+SYMBOLS = ["QQQ", "SOXL", "SPY", "GLD", "SLV"]
 
 
 def r(x, nd=2):
