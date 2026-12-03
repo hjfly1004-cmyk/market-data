@@ -22,6 +22,9 @@ jobs:
       - name: 옵션 감마(GEX) 계산
         run: python scripts/options_gex.py
         continue-on-error: true
+      - name: 4시간봉 지표 계산
+        run: python scripts/h4.py
+        continue-on-error: true
       - name: 저장
         run: |
           git config user.name "market-data-bot"
