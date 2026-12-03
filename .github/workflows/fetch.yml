@@ -25,6 +25,9 @@ jobs:
       - name: 4시간봉 지표 계산
         run: python scripts/h4.py
         continue-on-error: true
+      - name: DIX·GEX(SqueezeMetrics) 수집
+        run: python scripts/dix.py
+        continue-on-error: true
       - name: 저장
         run: |
           git config user.name "market-data-bot"
