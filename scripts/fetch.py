@@ -123,7 +123,7 @@ def fill_latest(df: pd.DataFrame, tk: str) -> pd.DataFrame:
         if len(df) == 0 or ts > df.index[-1]:
             vol = g["Volume"].sum() * ratio if ratio else np.nan
             df.loc[ts] = [g["Open"].iloc[0], g["High"].max(), g["Low"].min(), g["Close"].iloc[-1], vol]
-            print(f"{tk} {d} 일봉을 1시간봉으로 보충")
+            print(f"{tk} {ts.date()} 일봉을 1시간봉으로 보충")
     return df.sort_index()
 
 
