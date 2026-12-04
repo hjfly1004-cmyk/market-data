@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-SYMBOLS = ["QQQ", "SOXL", "GLD", "SLV", "EWY"]
+SYMBOLS = ["QQQ", "SOXL", "GLD", "SLV", "EWY", "IBIT", "BITX"]
 MAX_DAYS = 90          # 합산에 넣을 최대 만기(일)
 NEAR_COUNT = 3         # 최소로 따로 보여줄 가까운 만기 개수 (이번 주 금요일까지는 모두 포함)
 RATE = 0.04            # 무위험 금리 가정

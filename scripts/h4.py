@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-SYMBOLS = ["QQQ", "SOXL", "SPY", "GLD", "SLV", "EWY"]
+SYMBOLS = ["QQQ", "SOXL", "SPY", "GLD", "SLV", "EWY", "IBIT", "BITX"]
 
 
 def r(x, nd=2):
