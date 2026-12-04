@@ -101,6 +101,32 @@ def r(x, nd=2):
 
 
 # ───────────── 데이터 받기 ─────────────
+def fill_latest(df: pd.DataFrame, tk: str) -> pd.DataFrame:
+    """야후 일봉에 최신 거래일이 빠지거나 빈 값일 때, 정규장 1시간봉으로 그날 일봉을 만들어 붙인다."""
+    try:
+        h1 = yf.Ticker(tk).history(period="5d", interval="1h", auto_adjust=False, prepost=False)
+    except Exception as ex:
+        print(f"{tk} 1시간봉 실패: {ex}")
+        return df
+    h1 = h1.dropna(subset=["Close"])
+    if h1.empty:
+        return df
+    h1.index = h1.index.tz_convert("America/New_York")
+    days = {pd.Timestamp(d): g for d, g in h1.groupby(h1.index.date)}
+    # 1시간봉 거래량은 일봉과 단위가 달라, 둘 다 있는 직전 날로 비율을 맞춘다
+    ratio = None
+    for ts in sorted(days, reverse=True):
+        if ts in df.index and days[ts]["Volume"].sum() > 0 and df.loc[ts, "Volume"] > 0:
+            ratio = df.loc[ts, "Volume"] / days[ts]["Volume"].sum()
+            break
+    for ts, g in sorted(days.items()):
+        if len(df) == 0 or ts > df.index[-1]:
+            vol = g["Volume"].sum() * ratio if ratio else np.nan
+            df.loc[ts] = [g["Open"].iloc[0], g["High"].max(), g["Low"].min(), g["Close"].iloc[-1], vol]
+            print(f"{tk} {d} 일봉을 1시간봉으로 보충")
+    return df.sort_index()
+
+
 data = {}
 for name, tk in TICKERS.items():
     df = yf.download(tk, period="5y", interval="1d", auto_adjust=False, progress=False)
@@ -108,6 +134,7 @@ for name, tk in TICKERS.items():
         df.columns = df.columns.get_level_values(0)
     df = df[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
     df.index = pd.to_datetime(df.index).tz_localize(None)
+    df = fill_latest(df, tk)
     df.to_csv(f"data/{name}.csv", float_format="%.4f")
     data[name] = df
 
