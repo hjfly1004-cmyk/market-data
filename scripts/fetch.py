@@ -112,10 +112,17 @@ def fill_latest(df: pd.DataFrame, tk: str) -> pd.DataFrame:
     if h1.empty:
         return df
     h1.index = h1.index.tz_convert("America/New_York")
-    for d, g in h1.groupby(h1.index.date):
-        ts = pd.Timestamp(d)
+    days = {pd.Timestamp(d): g for d, g in h1.groupby(h1.index.date)}
+    # 1시간봉 거래량은 일봉과 단위가 달라, 둘 다 있는 직전 날로 비율을 맞춘다
+    ratio = None
+    for ts in sorted(days, reverse=True):
+        if ts in df.index and days[ts]["Volume"].sum() > 0 and df.loc[ts, "Volume"] > 0:
+            ratio = df.loc[ts, "Volume"] / days[ts]["Volume"].sum()
+            break
+    for ts, g in sorted(days.items()):
         if len(df) == 0 or ts > df.index[-1]:
-            df.loc[ts] = [g["Open"].iloc[0], g["High"].max(), g["Low"].min(), g["Close"].iloc[-1], g["Volume"].sum()]
+            vol = g["Volume"].sum() * ratio if ratio else np.nan
+            df.loc[ts] = [g["Open"].iloc[0], g["High"].max(), g["Low"].min(), g["Close"].iloc[-1], vol]
             print(f"{tk} {d} 일봉을 1시간봉으로 보충")
     return df.sort_index()
 
