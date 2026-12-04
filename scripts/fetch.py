@@ -122,6 +122,10 @@ def fill_latest(df: pd.DataFrame, tk: str) -> pd.DataFrame:
     for ts, g in sorted(days.items()):
         if len(df) == 0 or ts > df.index[-1]:
             vol = g["Volume"].sum() * ratio if ratio else np.nan
+            med = df["Volume"].tail(20).median() if len(df) else np.nan
+            # 1시간봉 거래량이 비정상적으로 크면(야후 오류) 20일 중앙값으로 둔다 — 바닥 거래량 오신호 방지
+            if not (vol == vol) or (med == med and med > 0 and vol > 3 * med):
+                vol = med
             df.loc[ts] = [g["Open"].iloc[0], g["High"].max(), g["Low"].min(), g["Close"].iloc[-1], vol]
             print(f"{tk} {ts.date()} 일봉을 1시간봉으로 보충")
     return df.sort_index()
