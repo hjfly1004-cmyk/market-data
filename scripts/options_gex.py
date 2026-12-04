@@ -174,6 +174,14 @@ def run(symbol: str, now: datetime) -> dict:
     hist = hist.dropna(subset=["Close"])  # 야후가 최신일을 빈 값(NaN)으로 줄 때 대비
     spot = float(hist["Close"].iloc[-1])
     spot_date = hist.index[-1].strftime("%Y-%m-%d")
+    # 일봉에 최신일이 빠졌으면 1시간봉 마지막 종가를 쓴다
+    try:
+        h1 = tk.history(period="5d", interval="1h", auto_adjust=False).dropna(subset=["Close"])
+        if len(h1) and h1.index[-1].strftime("%Y-%m-%d") > spot_date:
+            spot = float(h1["Close"].iloc[-1])
+            spot_date = h1.index[-1].strftime("%Y-%m-%d")
+    except Exception as ex:
+        print(f"{symbol} 1시간봉 기준가 보충 실패: {ex}")
     today_et = now.astimezone(ET).date()
     exps = []
     for e in tk.options:
