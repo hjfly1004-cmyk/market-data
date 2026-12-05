@@ -1,0 +1,18 @@
+HTTP/2 200 
+date: Sat, 05 Dec 2026 03:27:43 GMT
+content-type: text/html; charset=utf-8
+alt-svc: h3=":443"; ma=86400
+cache-control: public, max-age=60
+content-security-policy: script-src 'self' https://static.cloudflareinsights.com 'sha256-kTVeCawZb/AxVwAUoXhGedP1klqWvEmfIpX18lYyHVs=' 'sha256-aY/q/eXTUwmzxjXydInCiKCiNjJ4iGIzJkUVgQKF8BM=' 'sha256-sj6XAfvWMUOKLXeYfYX2IPfdG0ZajPWikoLrBeGsL5U=' 'sha256-Iq3/l+iTJqzcvEJDoXGwLBpiX1Y+4kw80vBDiD53dIM=' 'sha256-TLrcNF1TT9QM3mjPOzmI9akCumzVgIV1sYCBTdanoFE=' 'sha256-NPm7j//hKjWKaVsHOEcXOmXZk76DjClrxy57ghXNi5w=' 'sha256-23MUFqk9wwXhlCJlCdBQxn5sqVXKLPf+X6CQggsI8N4=' 'sha256-PQz0lPydUzyO2NAc5l+8MJ/asdMJXathzqToUtjO+ZM=' 'sha256-d6CLU6RRQ7pXIhzMfQ3xlpOPwxglIv2W687r4XYPF5E='; frame-src https://www.youtube-nocookie.com; default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://static.cloudflareinsights.com https://live.firmtape.com; frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+cross-origin-opener-policy: same-origin-allow-popups
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+via: 1.1 Caddy
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+cf-cache-status: DYNAMIC
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=3Za10R3Z782NPoyOY1z6N0YZLwy2VE6tDhACncgOlzVeDg4qUglJkCwtSbkC9gR70UzSry9v29D7GLFpQPCQpDu9Wq%2BL4%2FLbvFj6GgrxQxCN2zc3cgZTkWVA1aNUo94%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a64ff4e89fae3e6c-IAD
+
