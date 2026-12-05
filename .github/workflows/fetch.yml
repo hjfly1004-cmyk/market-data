@@ -1,9 +1,6 @@
 name: 시세 수집
 
 on:
-  schedule:
-    # 미국장 마감 후 (UTC 21:30 = 한국시간 06:30), 화~토 한국시간
-    - cron: "30 21 * * 1-5"
   workflow_dispatch: {}
 
 permissions:
@@ -14,21 +11,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install yfinance pandas numpy
-      - run: python scripts/fetch.py
-      - name: 옵션 감마(GEX) 계산
-        run: python scripts/options_gex.py
-        continue-on-error: true
-      - name: 4시간봉 지표 계산
-        run: python scripts/h4.py
-        continue-on-error: true
-      - name: 저장
+      - name: probe
+        run: |
+          mkdir -p probe
+          curl -sSL -A "Mozilla/5.0" -D probe/headers.txt https://firmtape.com/gex -o probe/gex.html || true
+          wc -c probe/gex.html; head -c 3000 probe/gex.html
+          grep -oE '(src|href)="[^"]+\.js[^"]*"' probe/gex.html | head -30
+          grep -oiE '"/api/[^"]+"|/api/[a-zA-Z0-9_/?=&.-]+' probe/gex.html | sort -u | head -30
+          grep -c "QQQ" probe/gex.html || true
+      - name: save
         run: |
           git config user.name "market-data-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data
-          git diff --cached --quiet || git commit -m "data: $(date -u +%Y-%m-%d)"
-          git push
+          git add probe
+          git commit -m "probe firmtape" && git push origin HEAD:firmtape-probe
