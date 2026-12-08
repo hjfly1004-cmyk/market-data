@@ -1,5 +1,5 @@
 {
- "fetched_at_utc": "2026-12-07 22:14",
+ "fetched_at_utc": "2026-12-08 03:20",
  "source": "https://firmtape.com/gex",
  "note": "spot 이 저장소 종가와 1% 넘게 다르면 firmtape 미갱신으로 보고 계산값 사용",
  "futures": {
@@ -95,6 +95,18 @@
    "flip": null,
    "call_wall": 145.0,
    "put_wall": 135.0,
+   "regime": "above the flip",
+   "grade": "B"
+  },
+  "SOXS": {
+   "spot": 52.43,
+   "net_gamma_own_volume": "+0.43x",
+   "net_per_1pct": "+$934K",
+   "net_per_1pct_usd": 934000.0,
+   "to_flip_pct": null,
+   "flip": null,
+   "call_wall": 60.0,
+   "put_wall": 45.0,
    "regime": "above the flip",
    "grade": "B"
   },
