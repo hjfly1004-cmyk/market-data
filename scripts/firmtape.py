@@ -4,7 +4,7 @@ import json, re, sys, html, datetime, urllib.request
 from pathlib import Path
 
 URL = "https://firmtape.com/gex"
-WANT = ["QQQ", "SOXL", "SOXS", "GLD", "SLV", "EWY", "TLT", "IBIT", "SPY", "SPX"]
+WANT = ["QQQ", "SOXX", "SOXL", "SOXS", "GLD", "SLV", "EWY", "TLT", "IBIT", "SPY", "SPX"]
 
 def num(s):
     s = s.replace(",", "").replace("$", "").replace("x", "").strip()
