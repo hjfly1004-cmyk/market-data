@@ -10,7 +10,7 @@
 
 주봉 값은 마감된 주봉 기준이며, 진행 중인 주의 값은 `_진행중` 항목으로 따로 기록합니다.
 
-## 옵션 감마 (QQQ·SOXL)
+## 옵션 감마 (SPY·QQQ·SOXL·SOXS·GLD·SLV·EWY·IBIT·BITX·TLT)
 
 `scripts/options_gex.py`가 시세 수집 직후 옵션체인(행사가별 미결제약정·내재변동성)을 받아 계산합니다.
 
