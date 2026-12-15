@@ -10,6 +10,7 @@ scripts/fetch.py 다음에 GitHub Actions 에서 실행된다.
   콜은 +, 풋은 − 로 더한다.
 - 플립 = 가격을 위아래로 옮겨 가며 전체 넷감마를 다시 계산했을 때 부호가 바뀌는 가격(현재가에 가장 가까운 것).
 - 콜월 = 현재가 위에서 넷감마가 가장 큰 행사가, 풋월 = 현재가 아래에서 넷감마가 가장 작은(음수 최대) 행사가.
+- 콜OI최대·풋OI최대 = 현재가 ±15% 안에서 콜·풋 미결제약정이 가장 많은 행사가(토니 기준의 "콜 미결제약정 최대 행사가"). 감마 벽과 다를 수 있다.
 - OI 는 거래소가 장 시작 전에 갱신하므로 "전 거래일 장 시작 시점" 물량이다.
 사이트(firmtape, OptionCharts)마다 가정이 달라 플립이 1~2달러 차이 날 수 있다.
 """
@@ -148,6 +149,13 @@ def analyze(chain: pd.DataFrame, spot: float, label: str) -> dict:
     # 현재가 위아래 가까운 큰 물량(감마 기준) 상위
     above = by[by.index > spot]["net"]
     below = by[by.index < spot]["net"]
+
+    # 토니 기준 '콜월 = 콜 미결제약정 최대 행사가'. 아주 먼 헤지 물량을 빼려고 현재가 ±15% 안에서 찾는다.
+    def oi_max(side):
+        s = oi.get(side, pd.Series(dtype=float))
+        s = s[(s.index >= spot * 0.85) & (s.index <= spot * 1.15) & (s > 0)]
+        return [r(s.idxmax()), r(s.max(), 0)] if len(s) else None
+
     return {
         "구분": label,
         "넷감마($/1%)": r(net_total, 0),
@@ -159,6 +167,8 @@ def analyze(chain: pd.DataFrame, spot: float, label: str) -> dict:
         "콜월": r(call_wall),
         "풋월": r(put_wall),
         "맥스페인": r(max_pain(ch)) if ch["exp"].nunique() == 1 else None,
+        "콜OI최대(행사가,OI)": oi_max("C"),
+        "풋OI최대(행사가,OI)": oi_max("P"),
         "위쪽_양감마_상위(행사가,GEX)": top(above[above > 0], 4),
         "아래쪽_음감마_상위(행사가,GEX)": top(below[below < 0], 4, asc=True),
         "콜OI_상위(행사가,OI)": top(oi.get("C", pd.Series(dtype=float)), 5),
