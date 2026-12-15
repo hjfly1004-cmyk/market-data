@@ -1,55 +1,9 @@
 {
- "fetched_at_utc": "2026-12-15 13:29",
+ "fetched_at_utc": "2026-12-15 14:32",
  "source": "https://firmtape.com/gex",
  "note": "spot 이 저장소 종가와 1% 넘게 다르면 firmtape 미갱신으로 보고 계산값 사용",
- "futures": {
-  "ES": {
-   "price": "7,051.80",
-   "flip": "7,110.04",
-   "call_wall": "7,096.00",
-   "put_wall": "7,076.00",
-   "as_of": "15:59 ET, close"
-  },
-  "NQ": {
-   "price": "26,325.98",
-   "flip": "26,495.21",
-   "call_wall": "26,491.50",
-   "put_wall": "26,391.50",
-   "as_of": "16:15 ET, close"
-  },
-  "RTY": {
-   "price": "2,650.54",
-   "flip": "2,679.52",
-   "call_wall": "2,720.90",
-   "put_wall": "2,650.90",
-   "as_of": "16:15 ET, close"
-  }
- },
+ "futures": {},
  "symbols": {
-  "TLT": {
-   "spot": 82.29,
-   "net_gamma_own_volume": "+3.27x",
-   "net_per_1pct": "+$100M",
-   "net_per_1pct_usd": 100000000.0,
-   "to_flip_pct": -1.7,
-   "flip": 80.89,
-   "call_wall": 82.0,
-   "put_wall": 78.0,
-   "regime": "above the flip",
-   "grade": "B"
-  },
-  "SPY": {
-   "spot": 699.2,
-   "net_gamma_own_volume": "-3.07x",
-   "net_per_1pct": "-$7.29B",
-   "net_per_1pct_usd": -7290000000.0,
-   "to_flip_pct": 1.1,
-   "flip": 706.89,
-   "call_wall": 710.0,
-   "put_wall": 700.0,
-   "regime": "below the flip",
-   "grade": "A"
-  },
   "EWY": {
    "spot": 136.2,
    "net_gamma_own_volume": "+2.30x",
@@ -62,29 +16,53 @@
    "regime": "walls crossed",
    "grade": "B"
   },
-  "QQQ": {
-   "spot": 633.9,
-   "net_gamma_own_volume": "-1.95x",
-   "net_per_1pct": "-$2.98B",
-   "net_per_1pct_usd": -2980000000.0,
-   "to_flip_pct": 1.5,
-   "flip": 643.41,
-   "call_wall": 650.0,
-   "put_wall": 635.0,
+  "SPY": {
+   "spot": 702.2,
+   "net_gamma_own_volume": "-1.66x",
+   "net_per_1pct": "-$534M",
+   "net_per_1pct_usd": -534000000.0,
+   "to_flip_pct": 4.2,
+   "flip": 731.69,
+   "call_wall": 710.0,
+   "put_wall": 684.0,
    "regime": "below the flip",
-   "grade": "A"
+   "grade": "B"
   },
   "SPX": {
-   "spot": 7002.0,
-   "net_gamma_own_volume": "-1.51x",
-   "net_per_1pct": "-$18.94B",
-   "net_per_1pct_usd": -18940000000.0,
-   "to_flip_pct": 0.9,
-   "flip": 7065.02,
-   "call_wall": 7200.0,
+   "spot": 7031.0,
+   "net_gamma_own_volume": "-1.29x",
+   "net_per_1pct": "-$4.78B",
+   "net_per_1pct_usd": -4780000000.0,
+   "to_flip_pct": 0.5,
+   "flip": 7066.15,
+   "call_wall": 7100.0,
    "put_wall": 7000.0,
    "regime": "below the flip",
-   "grade": "A"
+   "grade": "B"
+  },
+  "TLT": {
+   "spot": 82.08,
+   "net_gamma_own_volume": "+0.91x",
+   "net_per_1pct": "+$26M",
+   "net_per_1pct_usd": 26000000.0,
+   "to_flip_pct": -0.7,
+   "flip": 81.51,
+   "call_wall": 83.0,
+   "put_wall": 78.0,
+   "regime": "above the flip",
+   "grade": "B"
+  },
+  "QQQ": {
+   "spot": 638.0,
+   "net_gamma_own_volume": "-0.85x",
+   "net_per_1pct": "-$187M",
+   "net_per_1pct_usd": -187000000.0,
+   "to_flip_pct": 2.9,
+   "flip": 656.5,
+   "call_wall": 645.0,
+   "put_wall": 648.0,
+   "regime": "walls crossed",
+   "grade": "B"
   },
   "SOXX": {
    "spot": 130.0,
@@ -95,6 +73,18 @@
    "flip": null,
    "call_wall": 135.0,
    "put_wall": 125.0,
+   "regime": "below the flip",
+   "grade": "B"
+  },
+  "GLD": {
+   "spot": 337.3,
+   "net_gamma_own_volume": "-0.64x",
+   "net_per_1pct": "-$13M",
+   "net_per_1pct_usd": -13000000.0,
+   "to_flip_pct": 0.9,
+   "flip": 340.34,
+   "call_wall": 339.0,
+   "put_wall": 335.0,
    "regime": "below the flip",
    "grade": "B"
   },
@@ -144,18 +134,6 @@
    "call_wall": 35.0,
    "put_wall": 30.0,
    "regime": "above the flip",
-   "grade": "B"
-  },
-  "GLD": {
-   "spot": 335.6,
-   "net_gamma_own_volume": "-0.06x",
-   "net_per_1pct": "-$3M",
-   "net_per_1pct_usd": -3000000.0,
-   "to_flip_pct": 0.1,
-   "flip": 335.94,
-   "call_wall": 350.0,
-   "put_wall": 335.0,
-   "regime": "at the flip",
    "grade": "B"
   }
  }
