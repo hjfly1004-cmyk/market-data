@@ -144,9 +144,22 @@ for name, tk in TICKERS.items():
     df = df[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
     df.index = pd.to_datetime(df.index).tz_localize(None)
     if name in CRYPTO:
+        # 야후 코인 일봉은 하루씩 빠질 때가 있어, 빠진 UTC 일봉을 1시간봉으로 채운다
+        today = pd.Timestamp(datetime.now(timezone.utc).date())
+        try:
+            h1 = yf.Ticker(tk).history(period="7d", interval="1h").dropna(subset=["Close"])
+            h1.index = h1.index.tz_convert("UTC").tz_localize(None)
+            for day, g in h1.groupby(h1.index.normalize()):
+                if day < today and day not in df.index and len(g) >= 20:
+                    df.loc[day] = [g["Open"].iloc[0], g["High"].max(), g["Low"].min(), g["Close"].iloc[-1],
+                                  g["Volume"].sum() if g["Volume"].sum() > 0 else np.nan]
+                    print(f"{tk} {day.date()} 일봉을 1시간봉으로 보충")
+            df = df.sort_index()
+        except Exception as ex:
+            print(f"{tk} 1시간봉 보충 실패: {ex}")
         # 오늘(UTC) 일봉은 아직 진행 중이라 빼고, 마감된 일봉만 쓴다
-        live = df[df.index >= pd.Timestamp(datetime.now(timezone.utc).date())]
-        df = df[df.index < pd.Timestamp(datetime.now(timezone.utc).date())]
+        live = df[df.index >= today]
+        df = df[df.index < today]
         live_close[name] = float(live["Close"].iloc[-1]) if len(live) else None
     else:
         df = fill_latest(df, tk)
