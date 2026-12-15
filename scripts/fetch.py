@@ -26,21 +26,23 @@ TICKERS = {
     "IBIT": "IBIT",
     "BITX": "BITX",
     "TLT": "TLT",
+    "BTCUSD": "BTC-USD",  # 비트코인 현물(24시간). 일봉 = UTC 00:00 마감, 주봉 = 일요일 마감(TradingView와 같음)
 }
-WATCH = ["SPX", "QQQ", "SOXX", "SOXL", "SOXS", "SPY", "GLD", "SLV", "EWY", "IBIT", "BITX", "TLT"]  # 진입 신호를 계산할 종목
+WATCH = ["SPX", "QQQ", "SOXX", "SOXL", "SOXS", "SPY", "GLD", "SLV", "EWY", "IBIT", "BITX", "TLT", "BTCUSD"]
+CRYPTO = {"BTCUSD"}  # 진입 신호를 계산할 종목
 
 
 # ───────────── 공통 지표 ─────────────
-def to_weekly(df: pd.DataFrame) -> pd.DataFrame:
-    w = df.resample("W-FRI").agg(
+def to_weekly(df: pd.DataFrame, rule: str = "W-FRI") -> pd.DataFrame:
+    w = df.resample(rule).agg(
         {"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}
     )
     return w.dropna(subset=["Close"])
 
 
-def completed_weeks(w: pd.DataFrame, last_date: pd.Timestamp) -> pd.DataFrame:
-    # 마지막 주봉의 금요일이 아직 안 지났으면(진행 중) 제외
-    if len(w) and w.index[-1] > last_date and last_date.weekday() != 4:
+def completed_weeks(w: pd.DataFrame, last_date: pd.Timestamp, end_day: int = 4) -> pd.DataFrame:
+    # 마지막 주봉의 마감 요일(주식 금요일, 코인 일요일)이 아직 안 지났으면(진행 중) 제외
+    if len(w) and w.index[-1] > last_date and last_date.weekday() != end_day:
         return w.iloc[:-1]
     return w
 
@@ -134,13 +136,20 @@ def fill_latest(df: pd.DataFrame, tk: str) -> pd.DataFrame:
 
 
 data = {}
+live_close = {}
 for name, tk in TICKERS.items():
     df = yf.download(tk, period="5y", interval="1d", auto_adjust=False, progress=False)
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
     df = df[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
     df.index = pd.to_datetime(df.index).tz_localize(None)
-    df = fill_latest(df, tk)
+    if name in CRYPTO:
+        # 오늘(UTC) 일봉은 아직 진행 중이라 빼고, 마감된 일봉만 쓴다
+        live = df[df.index >= pd.Timestamp(datetime.now(timezone.utc).date())]
+        df = df[df.index < pd.Timestamp(datetime.now(timezone.utc).date())]
+        live_close[name] = float(live["Close"].iloc[-1]) if len(live) else None
+    else:
+        df = fill_latest(df, tk)
     df.to_csv(f"data/{name}.csv", float_format="%.4f")
     data[name] = df
 
@@ -208,7 +217,8 @@ for name in WATCH:
     df = data[name]
     c = df["Close"]
     m, s, h = macd(c)
-    wk = completed_weeks(to_weekly(df), df.index[-1])
+    rule, end_day = ("W-SUN", 6) if name in CRYPTO else ("W-FRI", 4)
+    wk = completed_weeks(to_weekly(df, rule), df.index[-1], end_day)
     wm, ws, wh = macd(wk["Close"])
     wmfi = mfi(wk)
     wsk, wsd = stoch(wk)
@@ -244,6 +254,27 @@ for name in WATCH:
         "최근_바닥거래량": recent(vol_spike),
         "최근5일_종가": [r(x) for x in c.iloc[-5:]],
     }
+    if name in CRYPTO:
+        summary["symbols"][name]["진행중_일봉_현재가"] = r(live_close.get(name))
+
+# 비트코인 ↔ IBIT 환산 비율: IBIT 마지막 정규장 종가 시각(16:00 ET)의 비트코인 가격 / IBIT 종가
+try:
+    ib = data["IBIT"]
+    h1 = yf.Ticker("BTC-USD").history(period="7d", interval="1h").dropna(subset=["Close"])
+    h1.index = h1.index.tz_convert("America/New_York")
+    d0 = ib.index[-1].date()
+    at = h1[(h1.index.date == d0) & (h1.index.hour == 15)]  # 15:00~16:00 봉의 종가 = 16:00 가격
+    if len(at):
+        btc16 = float(at["Close"].iloc[-1])
+        summary["symbols"]["BTCUSD"]["IBIT_환산"] = {
+            "기준일": str(d0),
+            "BTC_16시ET": r(btc16),
+            "IBIT_종가": r(ib["Close"].iloc[-1]),
+            "BTC/IBIT": r(btc16 / float(ib["Close"].iloc[-1]), 1),
+            "설명": "IBIT 옵션 레벨 × BTC/IBIT = 비트코인 가격",
+        }
+except Exception as ex:
+    print(f"BTC/IBIT 비율 실패: {ex}")
 
 with open("data/summary.json", "w", encoding="utf-8") as f:
     json.dump(summary, f, ensure_ascii=False, indent=2)

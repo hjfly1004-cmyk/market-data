@@ -2,7 +2,8 @@
 
 미국장 마감 후 매일 자동으로 시세를 받아 저장하고, 토니크로스 매매기준 지표를 계산합니다.
 
-- 수집 종목: VIX, VIX3M, VXX, SPX(^GSPC), SPY, QQQ, SOXX, SOXL
+- 수집 종목: VIX, VIX3M, VXX, SPX(^GSPC), SPY, QQQ, SOXX, SOXL, SOXS, GLD, SLV, EWY, IBIT, BITX, TLT, BTCUSD(BTC-USD)
+- BTCUSD: 24시간 시장이라 일봉은 UTC 00:00 마감(진행 중 일봉은 제외하고 `진행중_일봉_현재가`로 따로), 주봉은 일요일 마감(TradingView와 같음). `IBIT_환산`의 BTC/IBIT 비율(IBIT 종가 시각 16:00 ET 기준)로 IBIT 옵션 레벨을 비트코인 가격으로 바꿀 수 있음
 - 실행: 매일 한국시간 06:30 (GitHub Actions `시세 수집`), Actions 탭에서 수동 실행도 가능
 - 결과
   - `data/<종목>.csv`: 최근 5년 일봉
