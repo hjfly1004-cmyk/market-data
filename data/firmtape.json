@@ -1,31 +1,21 @@
 {
- "fetched_at_utc": "2026-12-17 13:43",
+ "fetched_at_utc": "2026-12-17 14:35",
  "source": "https://firmtape.com/gex",
  "note": "spot 이 저장소 종가와 1% 넘게 다르면 firmtape 미갱신으로 보고 계산값 사용",
- "futures": {
-  "ES": {
-   "price": "7,037.15",
-   "flip": "7,008.13",
-   "call_wall": "7,063.75",
-   "put_wall": "6,923.75",
-   "as_of": "15:59 ET, close"
-  },
-  "NQ": {
-   "price": "26,530.48",
-   "flip": "26,497.57",
-   "call_wall": "26,582.75",
-   "put_wall": "26,382.75",
-   "as_of": "16:15 ET, close"
-  },
-  "RTY": {
-   "price": "2,625.92",
-   "flip": "2,618.42",
-   "call_wall": "2,624.50",
-   "put_wall": "2,734.50",
-   "as_of": "16:15 ET, close"
-  }
- },
+ "futures": {},
  "symbols": {
+  "TLT": {
+   "spot": 80.6,
+   "net_gamma_own_volume": "-2.95x",
+   "net_per_1pct": "-$73M",
+   "net_per_1pct_usd": -73000000.0,
+   "to_flip_pct": 1.2,
+   "flip": 81.57,
+   "call_wall": 82.0,
+   "put_wall": 80.5,
+   "regime": "below the flip",
+   "grade": "B"
+  },
   "EWY": {
    "spot": 135.8,
    "net_gamma_own_volume": "+2.45x",
@@ -38,53 +28,41 @@
    "regime": "above the flip",
    "grade": "B"
   },
-  "TLT": {
-   "spot": 81.25,
-   "net_gamma_own_volume": "+2.13x",
-   "net_per_1pct": "+$75M",
-   "net_per_1pct_usd": 75000000.0,
-   "to_flip_pct": -0.5,
-   "flip": 80.84,
-   "call_wall": 82.0,
-   "put_wall": 80.5,
+  "SPX": {
+   "spot": 7050.0,
+   "net_gamma_own_volume": "+1.87x",
+   "net_per_1pct": "+$8.17B",
+   "net_per_1pct_usd": 8170000000.0,
+   "to_flip_pct": -0.7,
+   "flip": 7000.65,
+   "call_wall": 7100.0,
+   "put_wall": 7000.0,
    "regime": "above the flip",
-   "grade": "B"
-  },
-  "GLD": {
-   "spot": 334.8,
-   "net_gamma_own_volume": "+1.42x",
-   "net_per_1pct": "+$80M",
-   "net_per_1pct_usd": 80000000.0,
-   "to_flip_pct": -1.1,
-   "flip": 331.12,
-   "call_wall": 339.0,
-   "put_wall": 330.0,
-   "regime": "above the flip",
-   "grade": "B"
+   "grade": "A"
   },
   "SOXX": {
-   "spot": 137.0,
-   "net_gamma_own_volume": "+1.26x",
-   "net_per_1pct": "+$45M",
-   "net_per_1pct_usd": 45000000.0,
+   "spot": 141.8,
+   "net_gamma_own_volume": "+1.51x",
+   "net_per_1pct": "+$31M",
+   "net_per_1pct_usd": 31000000.0,
    "to_flip_pct": null,
    "flip": null,
    "call_wall": 141.7,
-   "put_wall": 130.0,
+   "put_wall": 135.0,
    "regime": "above the flip",
    "grade": "B"
   },
-  "SPY": {
-   "spot": 696.4,
-   "net_gamma_own_volume": "+0.84x",
-   "net_per_1pct": "+$2.05B",
-   "net_per_1pct_usd": 2049999999.9999998,
-   "to_flip_pct": -0.3,
-   "flip": 694.31,
-   "call_wall": 700.0,
-   "put_wall": 690.0,
+  "QQQ": {
+   "spot": 650.0,
+   "net_gamma_own_volume": "+1.10x",
+   "net_per_1pct": "+$210M",
+   "net_per_1pct_usd": 210000000.0,
+   "to_flip_pct": -1.0,
+   "flip": 643.5,
+   "call_wall": 650.0,
+   "put_wall": 645.0,
    "regime": "above the flip",
-   "grade": "A"
+   "grade": "B"
   },
   "SLV": {
    "spot": 38.16,
@@ -97,18 +75,6 @@
    "put_wall": 36.5,
    "regime": "above the flip",
    "grade": "B"
-  },
-  "QQQ": {
-   "spot": 639.1,
-   "net_gamma_own_volume": "+0.57x",
-   "net_per_1pct": "+$873M",
-   "net_per_1pct_usd": 873000000.0,
-   "to_flip_pct": -0.4,
-   "flip": 636.54,
-   "call_wall": 650.0,
-   "put_wall": 630.0,
-   "regime": "above the flip",
-   "grade": "A"
   },
   "SOXL": {
    "spot": 35.97,
@@ -146,17 +112,29 @@
    "regime": "below the flip",
    "grade": "B"
   },
-  "SPX": {
-   "spot": 6973.0,
-   "net_gamma_own_volume": "+0.23x",
-   "net_per_1pct": "+$3.17B",
-   "net_per_1pct_usd": 3170000000.0,
-   "to_flip_pct": -0.1,
-   "flip": 6966.03,
-   "call_wall": 7050.0,
-   "put_wall": 6900.0,
+  "GLD": {
+   "spot": 335.9,
+   "net_gamma_own_volume": "+0.25x",
+   "net_per_1pct": "+$6M",
+   "net_per_1pct_usd": 6000000.0,
+   "to_flip_pct": -0.4,
+   "flip": 334.56,
+   "call_wall": 360.0,
+   "put_wall": 330.0,
    "regime": "above the flip",
-   "grade": "A"
+   "grade": "B"
+  },
+  "SPY": {
+   "spot": 704.5,
+   "net_gamma_own_volume": "+0.06x",
+   "net_per_1pct": "+$18M",
+   "net_per_1pct_usd": 18000000.0,
+   "to_flip_pct": -0.1,
+   "flip": 703.8,
+   "call_wall": 705.0,
+   "put_wall": 702.0,
+   "regime": "at the flip",
+   "grade": "B"
   }
  }
 }
