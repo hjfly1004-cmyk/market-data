@@ -1,11 +1,11 @@
 {
- "fetched_at_utc": "2026-12-25 01:29",
+ "fetched_at_utc": "2026-12-25 22:14",
  "source": "https://firmtape.com/gex",
  "note": "spot 이 저장소 종가와 1% 넘게 다르면 firmtape 미갱신으로 보고 계산값 사용",
  "futures": {
   "ES": {
-   "price": "7,493.12",
-   "flip": "7,482.02",
+   "price": "7,493.07",
+   "flip": "7,482.68",
    "call_wall": "7,497.50",
    "put_wall": "7,482.50",
    "as_of": "12:59 ET, close"
