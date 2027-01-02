@@ -19,24 +19,30 @@ TICKERS = {
     "QQQ": "QQQ",
     "SOXX": "SOXX",
     "SOXL": "SOXL",
+    "SOXS": "SOXS",
     "GLD": "GLD",
     "SLV": "SLV",
     "EWY": "EWY",
+    "IBIT": "IBIT",
+    "BITX": "BITX",
+    "TLT": "TLT",
+    "BTCUSD": "BTC-USD",  # 비트코인 현물(24시간). 일봉 = UTC 00:00 마감, 주봉 = 일요일 마감(TradingView와 같음)
 }
-WATCH = ["SPX", "QQQ", "SOXX", "SOXL", "SPY", "GLD", "SLV", "EWY"]  # 진입 신호를 계산할 종목
+WATCH = ["SPX", "QQQ", "SOXX", "SOXL", "SOXS", "SPY", "GLD", "SLV", "EWY", "IBIT", "BITX", "TLT", "BTCUSD"]
+CRYPTO = {"BTCUSD"}  # 진입 신호를 계산할 종목
 
 
 # ───────────── 공통 지표 ─────────────
-def to_weekly(df: pd.DataFrame) -> pd.DataFrame:
-    w = df.resample("W-FRI").agg(
+def to_weekly(df: pd.DataFrame, rule: str = "W-FRI") -> pd.DataFrame:
+    w = df.resample(rule).agg(
         {"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}
     )
     return w.dropna(subset=["Close"])
 
 
-def completed_weeks(w: pd.DataFrame, last_date: pd.Timestamp) -> pd.DataFrame:
-    # 마지막 주봉의 금요일이 아직 안 지났으면(진행 중) 제외
-    if len(w) and w.index[-1] > last_date and last_date.weekday() != 4:
+def completed_weeks(w: pd.DataFrame, last_date: pd.Timestamp, end_day: int = 4) -> pd.DataFrame:
+    # 마지막 주봉의 마감 요일(주식 금요일, 코인 일요일)이 아직 안 지났으면(진행 중) 제외
+    if len(w) and w.index[-1] > last_date and last_date.weekday() != end_day:
         return w.iloc[:-1]
     return w
 
@@ -99,13 +105,64 @@ def r(x, nd=2):
 
 
 # ───────────── 데이터 받기 ─────────────
+def fill_latest(df: pd.DataFrame, tk: str) -> pd.DataFrame:
+    """야후 일봉에 최신 거래일이 빠지거나 빈 값일 때, 정규장 1시간봉으로 그날 일봉을 만들어 붙인다."""
+    try:
+        h1 = yf.Ticker(tk).history(period="5d", interval="1h", auto_adjust=False, prepost=False)
+    except Exception as ex:
+        print(f"{tk} 1시간봉 실패: {ex}")
+        return df
+    h1 = h1.dropna(subset=["Close"])
+    if h1.empty:
+        return df
+    h1.index = h1.index.tz_convert("America/New_York")
+    days = {pd.Timestamp(d): g for d, g in h1.groupby(h1.index.date)}
+    # 1시간봉 거래량은 일봉과 단위가 달라, 둘 다 있는 직전 날로 비율을 맞춘다
+    ratio = None
+    for ts in sorted(days, reverse=True):
+        if ts in df.index and days[ts]["Volume"].sum() > 0 and df.loc[ts, "Volume"] > 0:
+            ratio = df.loc[ts, "Volume"] / days[ts]["Volume"].sum()
+            break
+    for ts, g in sorted(days.items()):
+        if len(df) == 0 or ts > df.index[-1]:
+            vol = g["Volume"].sum() * ratio if ratio else np.nan
+            med = df["Volume"].tail(20).median() if len(df) else np.nan
+            # 1시간봉 거래량이 비정상적으로 크면(야후 오류) 20일 중앙값으로 둔다 — 바닥 거래량 오신호 방지
+            if not (vol == vol) or (med == med and med > 0 and vol > 3 * med):
+                vol = med
+            df.loc[ts] = [g["Open"].iloc[0], g["High"].max(), g["Low"].min(), g["Close"].iloc[-1], vol]
+            print(f"{tk} {ts.date()} 일봉을 1시간봉으로 보충")
+    return df.sort_index()
+
+
 data = {}
+live_close = {}
 for name, tk in TICKERS.items():
     df = yf.download(tk, period="5y", interval="1d", auto_adjust=False, progress=False)
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
     df = df[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
     df.index = pd.to_datetime(df.index).tz_localize(None)
+    if name in CRYPTO:
+        # 야후 코인 일봉은 하루씩 빠질 때가 있어, 빠진 UTC 일봉을 1시간봉으로 채운다
+        today = pd.Timestamp(datetime.now(timezone.utc).date())
+        try:
+            h1 = yf.Ticker(tk).history(period="7d", interval="1h").dropna(subset=["Close"])
+            h1.index = h1.index.tz_convert("UTC").tz_localize(None)
+            for day, g in h1.groupby(h1.index.normalize()):
+                if day < today and day not in df.index and len(g) >= 20:
+                    df.loc[day] = [g["Open"].iloc[0], g["High"].max(), g["Low"].min(), g["Close"].iloc[-1],
+                                  g["Volume"].sum() if g["Volume"].sum() > 0 else np.nan]
+                    print(f"{tk} {day.date()} 일봉을 1시간봉으로 보충")
+            df = df.sort_index()
+        except Exception as ex:
+            print(f"{tk} 1시간봉 보충 실패: {ex}")
+        # 오늘(UTC) 일봉은 아직 진행 중이라 빼고, 마감된 일봉만 쓴다
+        live = df[df.index >= today]
+        df = df[df.index < today]
+        live_close[name] = float(live["Close"].iloc[-1]) if len(live) else None
+    else:
+        df = fill_latest(df, tk)
     df.to_csv(f"data/{name}.csv", float_format="%.4f")
     data[name] = df
 
@@ -173,7 +230,8 @@ for name in WATCH:
     df = data[name]
     c = df["Close"]
     m, s, h = macd(c)
-    wk = completed_weeks(to_weekly(df), df.index[-1])
+    rule, end_day = ("W-SUN", 6) if name in CRYPTO else ("W-FRI", 4)
+    wk = completed_weeks(to_weekly(df, rule), df.index[-1], end_day)
     wm, ws, wh = macd(wk["Close"])
     wmfi = mfi(wk)
     wsk, wsd = stoch(wk)
@@ -209,6 +267,27 @@ for name in WATCH:
         "최근_바닥거래량": recent(vol_spike),
         "최근5일_종가": [r(x) for x in c.iloc[-5:]],
     }
+    if name in CRYPTO:
+        summary["symbols"][name]["진행중_일봉_현재가"] = r(live_close.get(name))
+
+# 비트코인 ↔ IBIT 환산 비율: IBIT 마지막 정규장 종가 시각(16:00 ET)의 비트코인 가격 / IBIT 종가
+try:
+    ib = data["IBIT"]
+    h1 = yf.Ticker("BTC-USD").history(period="7d", interval="1h").dropna(subset=["Close"])
+    h1.index = h1.index.tz_convert("America/New_York")
+    d0 = ib.index[-1].date()
+    at = h1[(h1.index.date == d0) & (h1.index.hour == 15)]  # 15:00~16:00 봉의 종가 = 16:00 가격
+    if len(at):
+        btc16 = float(at["Close"].iloc[-1])
+        summary["symbols"]["BTCUSD"]["IBIT_환산"] = {
+            "기준일": str(d0),
+            "BTC_16시ET": r(btc16),
+            "IBIT_종가": r(ib["Close"].iloc[-1]),
+            "BTC/IBIT": r(btc16 / float(ib["Close"].iloc[-1]), 1),
+            "설명": "IBIT 옵션 레벨 × BTC/IBIT = 비트코인 가격",
+        }
+except Exception as ex:
+    print(f"BTC/IBIT 비율 실패: {ex}")
 
 with open("data/summary.json", "w", encoding="utf-8") as f:
     json.dump(summary, f, ensure_ascii=False, indent=2)
